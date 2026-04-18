@@ -1,0 +1,4 @@
+# Local secrets and env (never commit)
+desktop-in-docker/secrets/vnc_password.txt
+desktop-in-docker/.env
+.env

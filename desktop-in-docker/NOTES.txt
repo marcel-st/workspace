@@ -1,0 +1,47 @@
+Desktop-in-Docker
+=================
+
+Canonical documentation for GitHub is in the repository root README.md
+(quick start, configuration, security, license, and links to CONTRIBUTING
+and SECURITY). This file keeps supplementary operator notes.
+
+What you get
+------------
+- Debian Bookworm, XFCE desktop
+- Chromium, Thunar (file manager), Galculator
+- SoftMaker Office NX (trial / product key at first launch in the app)
+- Browser access via noVNC (websockify on port 6080 inside the container)
+- TigerVNC bound to 127.0.0.1 only; websockify is the network edge
+
+Quick start
+-----------
+1. cp sample.env .env
+2. mkdir -p secrets && cp secrets/vnc_password.txt.example secrets/vnc_password.txt
+   Edit secrets/vnc_password.txt to a strong single-line passphrase (no CR/LF).
+3. docker compose --env-file .env up -d --build
+4. Open http://127.0.0.1:6080/vnc.html (or through your TLS reverse proxy).
+   Authenticate with the VNC password from secrets/vnc_password.txt.
+
+Security notes
+--------------
+- Always put TLS and optional HTTP basic auth on the reverse proxy
+  (see reverse-proxy/nginx.example.conf). Prefer publishing the container
+  port on 127.0.0.1 only (default in docker-compose.yml).
+- VNC auth is mandatory; empty passwords are rejected by the entrypoint.
+- Keep secrets/vnc_password.txt out of git; rotate if exposed.
+- This stack is a full remote desktop: patch the image, limit who can reach
+  the URL, and use SSO/VPN or IP allowlists where possible.
+- SoftMaker licensing is separate; follow SoftMaker terms for Office NX.
+
+Reverse proxy
+-------------
+Use WebSocket-aware proxy settings (Upgrade / Connection) as in the example.
+Large read/send timeouts help long noVNC sessions.
+
+Office NX
+---------
+Installed from SoftMaker's official script during image build. You need a
+valid NX subscription or trial as per SoftMaker.
+
+Chromium in Docker uses /etc/chromium.d/docker-no-sandbox. The first-run
+xauth message in VNC logs is harmless.

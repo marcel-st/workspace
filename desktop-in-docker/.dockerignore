@@ -1,0 +1,4 @@
+.git
+secrets/vnc_password.txt
+*.md
+.env
